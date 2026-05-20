@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DataForge v3 — AI Dataset Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0a0c0f;--bg2:#0f1217;--bg3:#161b22;--border:#21262d;--border2:#2d333b;--accent:#00d4aa;--accent2:#0052ff;--accent3:#ff6b35;--text:#e6edf3;--text2:#8b949e;--text3:#484f58;--pos:#3fb950;--neg:#f85149;--neu:#79c0ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,170,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,170,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+/* HEADER */
+header{position:relative;z-index:10;padding:1.5rem 3rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(0,212,170,.04) 0%,transparent 100%)}
+.logo{display:flex;align-items:center;gap:1rem}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent2));clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);font-size:16px;display:flex;align-items:center;justify-content:center;animation:glow 3s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(0,212,170,.3)}50%{box-shadow:0 0 40px rgba(0,212,170,.6)}}
+.logo-text h1{font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,var(--accent),#79c0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-text p{font-family:'Space Mono',monospace;font-size:.58rem;color:var(--text3);letter-spacing:.15em;text-transform:uppercase}
+.header-badge{font-family:'Space Mono',monospace;font-size:.62rem;color:var(--accent);border:1px solid var(--accent);padding:.3rem .8rem;border-radius:2px;letter-spacing:.1em}
+
+/* NAV TABS */
+.tab-nav{position:relative;z-index:5;display:flex;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 3rem}
+.tab-btn{font-family:'Space Mono',monospace;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:1rem 1.5rem;border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;display:flex;align-items:center;gap:.6rem}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn .tab-icon{font-size:1rem}
+.tab-btn .tab-badge{font-size:.5rem;background:rgba(0,212,170,.1);color:var(--accent);padding:.1rem .4rem;border-radius:2px;border:1px solid rgba(0,212,170,.3)}
+
+/* SECTIONS */
+.section{display:none;position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:2rem;animation:fadeIn .3s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.full{grid-column:1/-1}
+
+/* PANEL */
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:1.8rem;position:relative;overflow:hidden;transition:border-color .3s}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .3s}
+.panel:hover::before{opacity:1}
+.panel.image-theme::before{background:linear-gradient(90deg,transparent,var(--accent3),transparent)}
+.panel-title{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);margin-bottom:1.5rem;display:flex;align-items:center;gap:.5rem}
+.panel-title::before{content:'';display:inline-block;width:6px;height:6px;background:var(--accent);border-radius:50%}
+.panel.image-theme .panel-title::before{background:var(--accent3)}
+.hidden{display:none!important}
+
+/* FORM */
+.field{margin-bottom:1.3rem}
+label{display:block;font-size:.7rem;font-weight:600;color:var(--text2);margin-bottom:.45rem;letter-spacing:.05em}
+.topic-wrapper{position:relative}
+textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:'Syne',sans-serif;font-size:1rem;padding:.8rem 1rem;border-radius:4px;resize:vertical;min-height:75px;transition:border-color .2s,box-shadow .2s;outline:none}
+textarea::placeholder{color:var(--text3)}
+textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,212,170,.1)}
+.panel.image-theme textarea:focus{border-color:var(--accent3);box-shadow:0 0 0 2px rgba(255,107,53,.1)}
+.ai-badge{position:absolute;top:.5rem;right:.5rem;font-family:'Space Mono',monospace;font-size:.5rem;background:rgba(0,212,170,.1);color:var(--accent);padding:.2rem .5rem;border-radius:2px}
+
+/* SIZE PRESETS */
+.size-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem}
+.size-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:.6rem .2rem;border-radius:4px;cursor:pointer;font-family:'Space Mono',monospace;font-size:.52rem;text-align:center;transition:all .2s;line-height:1.5}
+.size-btn:hover,.size-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.06)}
+.size-btn .size-label{font-size:.68rem;font-weight:700;display:block;margin-bottom:.1rem}
+.size-btn .size-est{color:var(--text3);font-size:.48rem}
+.size-btn.active .size-est{color:var(--accent);opacity:.7}
+/* Image theme presets */
+.size-btn.img-style:hover,.size-btn.img-style.active{border-color:var(--accent3);color:var(--accent3);background:rgba(255,107,53,.06)}
+
+/* SLIDER */
+input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:var(--border2);border-radius:2px;outline:none;margin:.5rem 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--accent);border-radius:50%;cursor:pointer;box-shadow:0 0 8px rgba(0,212,170,.5)}
+.slider-labels{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:.58rem;color:var(--text3)}
+.cluster-val{font-family:'Space Mono',monospace;font-size:1.1rem;color:var(--accent);font-weight:700}
+
+/* IMAGE FORMAT CHECKBOXES */
+.format-grid{display:flex;flex-wrap:wrap;gap:.5rem}
+.fmt-chip{display:flex;align-items:center;gap:.4rem;background:var(--bg3);border:1px solid var(--border2);padding:.35rem .7rem;border-radius:4px;cursor:pointer;font-family:'Space Mono',monospace;font-size:.62rem;color:var(--text2);transition:all .2s;user-select:none}
+.fmt-chip input{display:none}
+.fmt-chip:has(input:checked){border-color:var(--accent3);color:var(--accent3);background:rgba(255,107,53,.06)}
+.fmt-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);transition:background .2s}
+.fmt-chip:has(input:checked) .fmt-dot{background:var(--accent3)}
+
+/* INFO BOX */
+.info-box{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:1rem;margin-bottom:1.2rem}
+.info-box.orange{border-color:rgba(255,107,53,.3);background:rgba(255,107,53,.04)}
+.info-row{display:flex;align-items:flex-start;gap:.7rem;padding:.3rem 0;font-size:.72rem;color:var(--text2);line-height:1.5}
+.info-row .icon{font-size:.9rem;flex-shrink:0;margin-top:.05rem}
+.info-row strong{color:var(--text)}
+
+/* RUN BUTTON */
+.run-btn{width:100%;border:none;padding:.9rem 2rem;font-family:'Space Mono',monospace;font-size:.78rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;border-radius:4px;transition:all .2s;margin-top:.4rem}
+.run-btn.text-btn{background:linear-gradient(135deg,var(--accent),#00b894);color:#0a0c0f}
+.run-btn.img-btn{background:linear-gradient(135deg,var(--accent3),#e55a2b);color:#fff}
+.run-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 30px rgba(0,212,170,.25)}
+.run-btn.img-btn:hover:not(:disabled){box-shadow:0 8px 30px rgba(255,107,53,.25)}
+.run-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* TERMINAL */
+.terminal{background:#090c10;border:1px solid var(--border);border-radius:4px;height:320px;overflow:hidden;display:flex;flex-direction:column}
+.terminal-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:.5rem .8rem;display:flex;align-items:center;gap:.4rem}
+.t-dot{width:7px;height:7px;border-radius:50%}
+.t-dot.r{background:var(--neg)}.t-dot.y{background:#f0c000}.t-dot.g{background:var(--pos)}
+.terminal-label{font-size:.55rem;color:var(--text3);letter-spacing:.1em;margin-left:auto;font-family:'Space Mono',monospace}
+.terminal-body{flex:1;overflow-y:auto;padding:.8rem;font-family:'Space Mono',monospace;font-size:.66rem;scroll-behavior:smooth}
+.terminal-body::-webkit-scrollbar{width:3px}
+.terminal-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.log-line{padding:.05rem 0;line-height:1.6;animation:la .2s ease;color:var(--text2)}
+.log-line.success{color:var(--pos)}.log-line.error{color:var(--neg)}.log-line.info{color:var(--neu)}.log-line.accent{color:var(--accent)}.log-line.orange{color:var(--accent3)}
+@keyframes la{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.log-ts{color:var(--text3);margin-right:.4rem}
+.cursor{display:inline-block;width:7px;height:12px;background:var(--accent);margin-left:3px;animation:blink 1s step-end infinite;vertical-align:middle}
+@keyframes blink{50%{opacity:0}}
+
+/* PROGRESS */
+.progress-wrap{margin-top:1rem}
+.progress-header{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:.62rem;margin-bottom:.4rem}
+.progress-label{color:var(--text2)}.progress-pct{color:var(--accent)}
+.progress-track{height:3px;background:var(--border2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#79c0ff);border-radius:2px;width:0%;transition:width .5s ease}
+.progress-fill.orange{background:linear-gradient(90deg,var(--accent3),#ff9f7a)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:.8rem 0}
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:.9rem;text-align:center}
+.stat-val{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--accent);display:block}
+.stat-val.orange{color:var(--accent3)}
+.stat-lbl{font-size:.58rem;color:var(--text3);margin-top:.2rem;letter-spacing:.08em;text-transform:uppercase}
+
+/* SENTIMENT */
+.sentiment-bar{display:flex;height:7px;border-radius:4px;overflow:hidden;margin-top:.7rem;gap:2px}
+.s-pos{background:var(--pos);transition:flex .8s ease}
+.s-neg{background:var(--neg);transition:flex .8s ease}
+.s-neu{background:var(--neu);transition:flex .8s ease}
+.sentiment-labels{display:flex;justify-content:space-between;margin-top:.4rem;font-family:'Space Mono',monospace;font-size:.56rem}
+.s-lbl-pos{color:var(--pos)}.s-lbl-neg{color:var(--neg)}.s-lbl-neu{color:var(--neu)}
+
+/* DOMAIN */
+.domain-list{margin-top:.6rem}
+.domain-row{display:flex;align-items:center;gap:.6rem;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.7rem}
+.domain-name{color:var(--text2);flex:1;font-family:'Space Mono',monospace;font-size:.58rem}
+.domain-count{color:var(--accent);font-family:'Space Mono',monospace;font-size:.58rem}
+.domain-bar-wrap{flex:2;height:3px;background:var(--border2);border-radius:2px}
+.domain-bar-fill{height:100%;background:var(--accent2);border-radius:2px}
+
+/* STATUS DOT */
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--text3);margin-right:.4rem}
+.status-dot.running{background:var(--accent);animation:pr 1.5s ease-in-out infinite}
+.status-dot.done{background:var(--pos)}.status-dot.error{background:var(--neg)}
+@keyframes pr{0%{box-shadow:0 0 0 0 rgba(0,212,170,.6)}70%{box-shadow:0 0 0 6px rgba(0,212,170,0)}100%{box-shadow:0 0 0 0 rgba(0,212,170,0)}}
+
+/* DL BUTTON */
+.dl-btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;background:transparent;padding:.8rem;font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.1em;cursor:pointer;border-radius:4px;margin-top:1rem;text-decoration:none;transition:all .2s;text-transform:uppercase}
+.dl-btn.text-dl{border:1px solid var(--accent);color:var(--accent)}
+.dl-btn.text-dl:hover{background:rgba(0,212,170,.08)}
+.dl-btn.img-dl{border:1px solid var(--accent3);color:var(--accent3)}
+.dl-btn.img-dl:hover{background:rgba(255,107,53,.08)}
+.dl-size{font-size:.52rem;color:var(--text3)}
+
+/* EXAMPLES */
+.examples{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
+.example-chip{font-family:'Space Mono',monospace;font-size:.52rem;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:.18rem .45rem;border-radius:2px;cursor:pointer;transition:all .15s}
+.example-chip:hover{border-color:var(--accent);color:var(--accent)}
+.example-chip.img-chip:hover{border-color:var(--accent3);color:var(--accent3)}
+
+/* IMAGE PREVIEW GRID */
+.img-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:.5rem;margin-top:.8rem;max-height:180px;overflow-y:auto}
+.img-thumb{aspect-ratio:1;background:var(--bg3);border:1px solid var(--border);border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.55rem;color:var(--text3);font-family:'Space Mono',monospace}
+.img-thumb img{width:100%;height:100%;object-fit:cover}
+
+footer{position:relative;z-index:1;text-align:center;padding:1.5rem;font-family:'Space Mono',monospace;font-size:.55rem;color:var(--text3);border-top:1px solid var(--border)}
+footer span{color:var(--accent)}
+
+@media(max-width:900px){.grid-2{grid-template-columns:1fr}header{padding:1rem}. tab-nav{padding:0 1rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">
+      <h1>DataForge v3</h1>
+      <p>AI-Powered Dataset Generation Platform</p>
+    </div>
+  </div>
+  <div class="header-badge">● SYSTEM ONLINE</div>
+</header>
+
+<!-- TAB NAVIGATION -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('text',this)">
+    <span class="tab-icon">📝</span>
+    TEXT DATASET
+    <span class="tab-badge">CSV</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('image',this)">
+    <span class="tab-icon">🖼️</span>
+    IMAGE DATASET
+    <span class="tab-badge">IMG + CSV</span>
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TEXT SECTION
+═══════════════════════════════════════════════ -->
+<div class="section active" id="section-text">
+<div class="grid-2">
+
+  <!-- Config -->
+  <div class="panel">
+    <div class="panel-title">Text Dataset Configuration</div>
+
+    <div class="info-box" style="margin-bottom:1.2rem">
+      <div class="info-row"><span class="icon">📝</span><div>Scrapes <strong>full article text</strong> from websites. Follows internal links. Outputs a labeled CSV with sentiment scores and topic clusters — ready for ML training.</div></div>
+    </div>
+
+    <div class="field">
+      <label>TOPIC — keyword, phrase, or full question</label>
+      <div class="topic-wrapper">
+        <textarea id="text-topic" placeholder="e.g. artificial intelligence in healthcare&#10;or: What is climate change?&#10;or: blockchain 2024" rows="3"></textarea>
+        <span class="ai-badge">AI-PARSED</span>
+      </div>
+      <div class="examples">
+        <span class="example-chip" onclick="setTopic('text-topic',this)">machine learning</span>
+        <span class="example-chip" onclick="setTopic('text-topic',this)">climate change 2024</span>
+        <span class="example-chip" onclick="setTopic('text-topic',this)">cryptocurrency news</span>
+        <span class="example-chip" onclick="setTopic('text-topic',this)">space exploration</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>DATASET SIZE</label>
+      <div class="size-grid">
+        <button class="size-btn" data-preset="small" onclick="selectPreset('text',this)">
+          <span class="size-label">SMALL</span>20 sites<br>5 pg/site<br><span class="size-est">~50 MB</span>
+        </button>
+        <button class="size-btn active" data-preset="medium" onclick="selectPreset('text',this)">
+          <span class="size-label">MEDIUM</span>50 sites<br>20 pg/site<br><span class="size-est">~500 MB</span>
+        </button>
+        <button class="size-btn" data-preset="large" onclick="selectPreset('text',this)">
+          <span class="size-label">LARGE</span>100 sites<br>50 pg/site<br><span class="size-est">~2–5 GB</span>
+        </button>
+        <button class="size-btn" data-preset="xl" onclick="selectPreset('text',this)">
+          <span class="size-label">XL</span>200 sites<br>100 pg/site<br><span class="size-est">~5–10 GB</span>
+        </button>
+        <button class="size-btn" data-preset="unlimited" onclick="selectPreset('text',this)">
+          <span class="size-label">∞</span>1000 sites<br>200 pg/site<br><span class="size-est">10+ GB</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>TOPIC CLUSTERS &nbsp;— &nbsp;<span class="cluster-val" id="text-cluster-val">5</span></label>
+      <input type="range" id="text-clusters" min="2" max="15" value="5"
+             oninput="document.getElementById('text-cluster-val').textContent=this.value"/>
+      <div class="slider-labels"><span>2</span><span>5</span><span>10</span><span>15</span></div>
+    </div>
+
+    <button class="run-btn text-btn" id="text-run-btn" onclick="startJob('text')">▶ GENERATE TEXT DATASET</button>
+  </div>
+
+  <!-- Terminal -->
+  <div class="panel">
+    <div class="panel-title"><span class="status-dot" id="text-status-dot"></span>Text Pipeline Log</div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div>
+        <span class="terminal-label" id="text-terminal-label">IDLE</span>
+      </div>
+      <div class="terminal-body" id="text-terminal-body">
+        <div class="log-line info">📝 Text Dataset Mode</div>
+        <div class="log-line">Scrapes full article text → sentiment labels → topic clusters → CSV</div>
+        <div class="log-line" style="color:var(--text3)">Output columns: url, title, text, word_count, sentiment, topic_cluster</div>
+        <div class="log-line"><span class="cursor"></span></div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span class="progress-label" id="text-progress-label">Ready</span>
+        <span class="progress-pct" id="text-progress-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="text-progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="panel full hidden" id="text-results">
+    <div class="panel-title">Text Dataset Results</div>
+    <div class="stats-grid">
+      <div class="stat-card"><span class="stat-val" id="text-stat-pages">—</span><span class="stat-lbl">Pages Scraped</span></div>
+      <div class="stat-card"><span class="stat-val" id="text-stat-words">—</span><span class="stat-lbl">Total Words</span></div>
+      <div class="stat-card"><span class="stat-val" id="text-stat-size">—</span><span class="stat-lbl">File Size</span></div>
+    </div>
+    <div style="margin-top:.8rem">
+      <label style="font-size:.62rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase">Sentiment Distribution</label>
+      <div class="sentiment-bar">
+        <div class="s-pos" id="text-s-pos" style="flex:0"></div>
+        <div class="s-neg" id="text-s-neg" style="flex:0"></div>
+        <div class="s-neu" id="text-s-neu" style="flex:0"></div>
+      </div>
+      <div class="sentiment-labels">
+        <span class="s-lbl-pos">● Positive <span id="text-s-pos-pct">0%</span></span>
+        <span class="s-lbl-neu">● Neutral <span id="text-s-neu-pct">0%</span></span>
+        <span class="s-lbl-neg">● Negative <span id="text-s-neg-pct">0%</span></span>
+      </div>
+    </div>
+    <div style="margin-top:.8rem">
+      <label style="font-size:.62rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase">Top Domains</label>
+      <div class="domain-list" id="text-domain-list"></div>
+    </div>
+    <a class="dl-btn text-dl" id="text-dl-btn" href="#" onclick="downloadFile(event,'text')">
+      ↓ DOWNLOAD text_dataset.csv &nbsp;<span class="dl-size" id="text-dl-size"></span>
+    </a>
+    <div style="margin-top:.5rem;font-family:'Space Mono',monospace;font-size:.55rem;color:var(--text3);text-align:center">
+      💡 Enable "Ask where to save" in browser settings to choose save location
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     IMAGE SECTION
+═══════════════════════════════════════════════ -->
+<div class="section" id="section-image">
+<div class="grid-2">
+
+  <!-- Config -->
+  <div class="panel image-theme">
+    <div class="panel-title">Image Dataset Configuration</div>
+
+    <div class="info-box orange" style="margin-bottom:1.2rem">
+      <div class="info-row"><span class="icon">🖼️</span><div>Finds websites related to your topic, crawls every page, and <strong>downloads every image</strong> it finds. Also saves a CSV with image URLs, filenames, alt text, and source page.</div></div>
+      <div class="info-row"><span class="icon">📁</span><div>Output: <strong>images/ folder</strong> with all image files + <strong>image_dataset.csv</strong> with metadata.</div></div>
+    </div>
+
+    <div class="field">
+      <label>TOPIC — what kind of images do you want?</label>
+      <div class="topic-wrapper">
+        <textarea id="image-topic" placeholder="e.g. crop disease images&#10;or: satellite images of forests&#10;or: medical x-ray scans" rows="3"></textarea>
+        <span class="ai-badge" style="background:rgba(255,107,53,.1);color:var(--accent3)">AI-PARSED</span>
+      </div>
+      <div class="examples">
+        <span class="example-chip img-chip" onclick="setTopic('image-topic',this)">crop disease</span>
+        <span class="example-chip img-chip" onclick="setTopic('image-topic',this)">wildlife photography</span>
+        <span class="example-chip img-chip" onclick="setTopic('image-topic',this)">satellite imagery</span>
+        <span class="example-chip img-chip" onclick="setTopic('image-topic',this)">medical imaging</span>
+        <span class="example-chip img-chip" onclick="setTopic('image-topic',this)">architecture design</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>IMAGE FORMATS TO COLLECT</label>
+      <div class="format-grid">
+        <label class="fmt-chip"><input type="checkbox" checked name="fmt" value=".jpg"><span class="fmt-dot"></span>JPG</label>
+        <label class="fmt-chip"><input type="checkbox" checked name="fmt" value=".png"><span class="fmt-dot"></span>PNG</label>
+        <label class="fmt-chip"><input type="checkbox" name="fmt" value=".gif"><span class="fmt-dot"></span>GIF</label>
+        <label class="fmt-chip"><input type="checkbox" checked name="fmt" value=".webp"><span class="fmt-dot"></span>WEBP</label>
+        <label class="fmt-chip"><input type="checkbox" name="fmt" value=".svg"><span class="fmt-dot"></span>SVG</label>
+        <label class="fmt-chip"><input type="checkbox" name="fmt" value=".bmp"><span class="fmt-dot"></span>BMP</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>DATASET SIZE</label>
+      <div class="size-grid">
+        <button class="size-btn img-style" data-preset="small" onclick="selectPreset('image',this)">
+          <span class="size-label">SMALL</span>20 sites<br>5 pg/site<br><span class="size-est">~500 imgs</span>
+        </button>
+        <button class="size-btn img-style active" data-preset="medium" onclick="selectPreset('image',this)">
+          <span class="size-label">MEDIUM</span>50 sites<br>20 pg/site<br><span class="size-est">~5K imgs</span>
+        </button>
+        <button class="size-btn img-style" data-preset="large" onclick="selectPreset('image',this)">
+          <span class="size-label">LARGE</span>100 sites<br>50 pg/site<br><span class="size-est">~20K imgs</span>
+        </button>
+        <button class="size-btn img-style" data-preset="xl" onclick="selectPreset('image',this)">
+          <span class="size-label">XL</span>200 sites<br>100 pg/site<br><span class="size-est">~50K imgs</span>
+        </button>
+        <button class="size-btn img-style" data-preset="unlimited" onclick="selectPreset('image',this)">
+          <span class="size-label">∞</span>1000 sites<br>200 pg/site<br><span class="size-est">100K+</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="run-btn img-btn" id="image-run-btn" onclick="startJob('image')">🖼️ COLLECT IMAGE DATASET</button>
+  </div>
+
+  <!-- Terminal -->
+  <div class="panel image-theme">
+    <div class="panel-title"><span class="status-dot" id="image-status-dot"></span>Image Crawler Log</div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div>
+        <span class="terminal-label" id="image-terminal-label">IDLE</span>
+      </div>
+      <div class="terminal-body" id="image-terminal-body">
+        <div class="log-line orange">🖼️ Image Dataset Mode</div>
+        <div class="log-line">Crawls websites → downloads every image → saves metadata CSV</div>
+        <div class="log-line" style="color:var(--text3)">Output: images/ folder + image_dataset.csv (url, filename, alt_text, page)</div>
+        <div class="log-line"><span class="cursor"></span></div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span class="progress-label" id="image-progress-label">Ready</span>
+        <span class="progress-pct" id="image-progress-pct" style="color:var(--accent3)">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill orange" id="image-progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="panel image-theme full hidden" id="image-results">
+    <div class="panel-title">Image Dataset Results</div>
+    <div class="stats-grid">
+      <div class="stat-card"><span class="stat-val orange" id="image-stat-images">—</span><span class="stat-lbl">Images Downloaded</span></div>
+      <div class="stat-card"><span class="stat-val orange" id="image-stat-pages">—</span><span class="stat-lbl">Pages Crawled</span></div>
+      <div class="stat-card"><span class="stat-val orange" id="image-stat-size">—</span><span class="stat-lbl">ZIP Size</span></div>
+    </div>
+    <div style="margin-top:.8rem">
+      <label style="font-size:.62rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase">Top Source Domains</label>
+      <div class="domain-list" id="image-domain-list"></div>
+    </div>
+    <div style="margin-top:.8rem;padding:.8rem;background:var(--bg3);border:1px solid rgba(255,107,53,.2);border-radius:4px;font-family:'Space Mono',monospace;font-size:.6rem;color:var(--text2);line-height:1.8">
+      📦 <strong style="color:var(--accent3)">ZIP contains:</strong><br>
+      &nbsp;&nbsp;📁 <span style="color:var(--text)">images/</span> — all downloaded image files (named by hash)<br>
+      &nbsp;&nbsp;📄 <span style="color:var(--text)">image_dataset.csv</span> — image_url, filename, alt_text, page_url, domain
+    </div>
+    <a class="dl-btn img-dl" id="image-dl-btn" href="#" onclick="downloadFile(event,'image')">
+      ↓ DOWNLOAD IMAGE DATASET (ZIP) &nbsp;<span class="dl-size" id="image-dl-size"></span>
+    </a>
+    <div style="margin-top:.5rem;font-family:'Space Mono',monospace;font-size:.55rem;color:var(--text3);text-align:center">
+      💡 Enable "Ask where to save" in browser settings to choose save location
+    </div>
+  </div>
+
+</div>
+</div>
+
+<footer>DataForge v3.0 &nbsp;·&nbsp; <span>Text Dataset</span> + <span style="color:var(--accent3)">Image Dataset</span> &nbsp;·&nbsp; AI-powered deep web crawler &nbsp;·&nbsp; runs locally</footer>
+
+<script>
+// ── State ──
+const state = {
+  text:  { preset:'medium', jobId:null, pollInterval:null, seenLogs:0 },
+  image: { preset:'medium', jobId:null, pollInterval:null, seenLogs:0 },
+};
+
+// ── Tab switching ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('section-'+tab).classList.add('active');
+}
+
+function setTopic(id, el) { document.getElementById(id).value = el.textContent; }
+
+function selectPreset(mode, btn) {
+  document.querySelectorAll(`#section-${mode} .size-btn`).forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  state[mode].preset = btn.dataset.preset;
+}
+
+// ── Log classifier ──
+function logClass(msg) {
+  if(msg.includes('✅')||msg.includes('🎉')||msg.includes('done')) return 'success';
+  if(msg.includes('❌')||msg.includes('Error')) return 'error';
+  if(msg.includes('🖼️')||msg.includes('image')) return 'orange';
+  if(msg.includes('🧠')||msg.includes('AI')) return 'accent';
+  if(msg.includes('⚠️')||msg.includes('💾')||msg.includes('📦')) return 'info';
+  return '';
+}
+
+function appendLog(mode, entry) {
+  const body = document.getElementById(mode+'-terminal-body');
+  const cur = body.querySelector('.log-line:last-child .cursor');
+  if(cur) cur.parentElement.remove();
+  const div = document.createElement('div');
+  div.className = 'log-line '+logClass(entry.msg);
+  div.innerHTML = `<span class="log-ts">${entry.ts}</span>${entry.msg}`;
+  body.appendChild(div);
+  const cl = document.createElement('div');
+  cl.className='log-line'; cl.innerHTML='<span class="cursor"></span>';
+  body.appendChild(cl);
+  body.scrollTop = body.scrollHeight;
+}
+
+// ── Start job ──
+async function startJob(mode) {
+  const topicId = mode+'-topic';
+  const topic = document.getElementById(topicId).value.trim();
+  if(!topic){alert('Please enter a topic!');return}
+
+  const btn = document.getElementById(mode+'-run-btn');
+  btn.disabled=true;
+  btn.textContent = mode==='text' ? '⏳ SCRAPING TEXT...' : '⏳ COLLECTING IMAGES...';
+  document.getElementById(mode+'-results').classList.add('hidden');
+  document.getElementById(mode+'-progress-fill').style.width='0%';
+  document.getElementById(mode+'-progress-pct').textContent='0%';
+  state[mode].seenLogs=0;
+
+  const body=document.getElementById(mode+'-terminal-body');
+  body.innerHTML=`<div class="log-line info">▶ Initializing ${mode} pipeline...</div><div class="log-line"><span class="cursor"></span></div>`;
+
+  // Get selected image formats
+  const formats = mode==='image'
+    ? [...document.querySelectorAll('input[name="fmt"]:checked')].map(i=>i.value)
+    : [];
+
+  const res = await fetch('/api/start', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      topic,
+      mode,                            // 'text' or 'image'
+      size_preset: state[mode].preset,
+      num_clusters: document.getElementById('text-clusters')?.value || 5,
+      delay: 0.3,
+      scrape_images: mode==='image',
+      image_formats: formats,
+    })
+  });
+
+  const data = await res.json();
+  if(data.error){alert(data.error);btn.disabled=false;btn.textContent=mode==='text'?'▶ GENERATE TEXT DATASET':'🖼️ COLLECT IMAGE DATASET';return}
+
+  state[mode].jobId = data.job_id;
+  document.getElementById(mode+'-status-dot').className='status-dot running';
+  document.getElementById(mode+'-terminal-label').textContent='RUNNING · '+data.job_id;
+
+  if(state[mode].pollInterval) clearInterval(state[mode].pollInterval);
+  state[mode].pollInterval = setInterval(()=>pollStatus(mode), 1500);
+}
+
+async function pollStatus(mode) {
+  const jid = state[mode].jobId;
+  if(!jid) return;
+  try{
+    const res = await fetch(`/api/status/${jid}`);
+    const data = await res.json();
+
+    data.logs.slice(state[mode].seenLogs).forEach(e=>appendLog(mode,e));
+    state[mode].seenLogs = data.logs.length;
+
+    const pct = data.progress||0;
+    document.getElementById(mode+'-progress-fill').style.width=pct+'%';
+    document.getElementById(mode+'-progress-pct').textContent=pct+'%';
+    document.getElementById(mode+'-progress-label').textContent=
+      data.scraped ? `${data.scraped} pages crawled` : 'Discovering sites...';
+
+    if(data.status==='done'){
+      clearInterval(state[mode].pollInterval);
+      document.getElementById(mode+'-status-dot').className='status-dot done';
+      document.getElementById(mode+'-terminal-label').textContent='COMPLETE';
+      const runLabel = mode==='text'?'▶ GENERATE TEXT DATASET':'🖼️ COLLECT IMAGE DATASET';
+      document.getElementById(mode+'-run-btn').disabled=false;
+      document.getElementById(mode+'-run-btn').textContent=runLabel;
+      showResults(mode, data.stats, data.filename);
+    } else if(data.status==='error'){
+      clearInterval(state[mode].pollInterval);
+      document.getElementById(mode+'-status-dot').className='status-dot error';
+      document.getElementById(mode+'-terminal-label').textContent='ERROR';
+      document.getElementById(mode+'-run-btn').disabled=false;
+      document.getElementById(mode+'-run-btn').textContent=mode==='text'?'▶ GENERATE TEXT DATASET':'🖼️ COLLECT IMAGE DATASET';
+    }
+  }catch(e){console.error(e)}
+}
+
+function showResults(mode, stats, filename) {
+  if(!stats) return;
+  document.getElementById(mode+'-results').classList.remove('hidden');
+
+  if(mode==='text'){
+    document.getElementById('text-stat-pages').textContent = stats.pages.toLocaleString();
+    document.getElementById('text-stat-words').textContent = (stats.words/1000).toFixed(1)+'K';
+    const s = stats.size_mb;
+    document.getElementById('text-stat-size').textContent = s>=1000?(s/1024).toFixed(2)+' GB':s.toFixed(1)+' MB';
+    const total=stats.sentiment_pos+stats.sentiment_neg+stats.sentiment_neu;
+    const pF=total?stats.sentiment_pos/total:0, nF=total?stats.sentiment_neg/total:0, neuF=total?stats.sentiment_neu/total:0;
+    setTimeout(()=>{
+      document.getElementById('text-s-pos').style.flex=pF;
+      document.getElementById('text-s-neg').style.flex=nF;
+      document.getElementById('text-s-neu').style.flex=neuF;
+    },100);
+    document.getElementById('text-s-pos-pct').textContent=Math.round(pF*100)+'%';
+    document.getElementById('text-s-neg-pct').textContent=Math.round(nF*100)+'%';
+    document.getElementById('text-s-neu-pct').textContent=Math.round(neuF*100)+'%';
+    renderDomains('text-domain-list', stats.top_domains);
+    document.getElementById('text-dl-size').textContent=s>=1000?(s/1024).toFixed(2)+' GB':s.toFixed(1)+' MB';
+    document.getElementById('text-dl-btn').dataset.filename=filename;
+  } else {
+    document.getElementById('image-stat-images').textContent=(stats.images||0).toLocaleString();
+    document.getElementById('image-stat-pages').textContent=(stats.pages||0).toLocaleString();
+    const z=stats.zip_mb||0;
+    document.getElementById('image-stat-size').textContent=z>=1000?(z/1024).toFixed(2)+' GB':z.toFixed(1)+' MB';
+    renderDomains('image-domain-list', stats.top_domains);
+    document.getElementById('image-dl-size').textContent=z>=1000?(z/1024).toFixed(2)+' GB':z.toFixed(1)+' MB';
+    document.getElementById('image-dl-btn').dataset.filename=filename;
+  }
+}
+
+function renderDomains(elId, domains) {
+  const el=document.getElementById(elId); el.innerHTML='';
+  const sorted=Object.entries(domains||{}).sort((a,b)=>b[1]-a[1]);
+  const maxC=sorted[0]?.[1]||1;
+  sorted.forEach(([d,c])=>{
+    el.innerHTML+=`<div class="domain-row"><span class="domain-name">${d}</span><div class="domain-bar-wrap"><div class="domain-bar-fill" style="width:${Math.round(c/maxC*100)}%"></div></div><span class="domain-count">${c}</span></div>`;
+  });
+}
+
+function downloadFile(e, mode) {
+  e.preventDefault();
+  const jid = state[mode].jobId;
+  if(!jid) return;
+  const a=document.createElement('a');
+  a.href='/api/download/'+jid;
+  a.download=document.getElementById(mode+'-dl-btn').dataset.filename||'dataset.zip';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+</script>
+</body>
+</html>
